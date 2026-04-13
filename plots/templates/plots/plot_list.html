@@ -1,0 +1,312 @@
+<!-- plots/templates/plots/plot_list.html -->
+{% extends 'plots/base.html' %}
+
+{% block title %}Plot Records{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h4 class="mb-0">
+            <i class="fas fa-list me-2"></i>Industrial Plot Records
+        </h4>
+        <a href="{% url 'plot_create' %}" class="btn btn-light">
+            <i class="fas fa-plus-circle me-2"></i>Add New Plot
+        </a>
+    </div>
+    <div class="card-body">
+        
+        <!-- Search and Filter Section -->
+        <div class="row mb-4">
+            <div class="col-md-12">
+                <form method="get" class="row g-3">
+                    <div class="col-md-4">
+                        <div class="input-group">
+                            <span class="input-group-text bg-white">
+                                <i class="fas fa-search text-primary"></i>
+                            </span>
+                            <input type="text" name="search" class="form-control" 
+                                   placeholder="Search by Plot No, Project, or Owner..." 
+                                   value="{{ search_query }}">
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <select name="category" class="form-select">
+                            <option value="">All Categories</option>
+                            <option value="A" {% if category == 'A' %}selected{% endif %}>Category A</option>
+                            <option value="B" {% if category == 'B' %}selected{% endif %}>Category B</option>
+                            <option value="C" {% if category == 'C' %}selected{% endif %}>Category C</option>
+                            <option value="D" {% if category == 'D' %}selected{% endif %}>Category D</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <select name="possession" class="form-select">
+                            <option value="">All Possession</option>
+                            <option value="YES" {% if possession == 'YES' %}selected{% endif %}>Yes</option>
+                            <option value="NO" {% if possession == 'NO' %}selected{% endif %}>No</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <select name="status" class="form-select">
+                            <option value="">All Status</option>
+                            <option value="VACANT" {% if request.GET.status == 'VACANT' %}selected{% endif %}>Vacant</option>
+                            <option value="CONSTRUCTION" {% if request.GET.status == 'CONSTRUCTION' %}selected{% endif %}>Under Construction</option>
+                            <option value="OPERATIONAL" {% if request.GET.status == 'OPERATIONAL' %}selected{% endif %}>Operational</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="fas fa-filter me-2"></i>Apply Filters
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Summary Stats -->
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="card bg-primary text-white">
+                    <div class="card-body py-2">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <small>Total Plots</small>
+                                <h3 class="mb-0">{{ page_obj.paginator.count }}</h3>
+                            </div>
+                            <i class="fas fa-map-marked-alt fa-2x opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card bg-success text-white">
+                    <div class="card-body py-2">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <small>With Possession</small>
+                                <h3 class="mb-0">{{ possession_count|default:'0' }}</h3>
+                            </div>
+                            <i class="fas fa-key fa-2x opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card bg-warning text-white">
+                    <div class="card-body py-2">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <small>Under Construction</small>
+                                <h3 class="mb-0">{{ construction_count|default:'0' }}</h3>
+                            </div>
+                            <i class="fas fa-hard-hat fa-2x opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card bg-info text-white">
+                    <div class="card-body py-2">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <small>Operational</small>
+                                <h3 class="mb-0">{{ operational_count|default:'0' }}</h3>
+                            </div>
+                            <i class="fas fa-industry fa-2x opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Plots Table -->
+        <div class="table-responsive">
+            <table class="table table-hover table-bordered">
+                <thead class="table-light">
+                    <tr>
+                        <th>Plot No</th>
+                        <th>Project Name</th>
+                        <th>Category</th>
+                        <th>Total Area</th>
+                        <th>Owner Name</th>
+                        <th>Possession</th>
+                        <th>Construction Status</th>
+                        <th>On Ground Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for plot in page_obj %}
+                    <tr>
+                        <td>
+                            <strong>{{ plot.plot_no }}</strong>
+                        </td>
+                        <td>{{ plot.project_name|truncatechars:30 }}</td>
+                        <td>
+                            <span class="badge bg-{% if plot.plot_category == 'A' %}primary{% elif plot.plot_category == 'B' %}success{% elif plot.plot_category == 'C' %}warning{% else %}secondary{% endif %}">
+                                Category {{ plot.plot_category }}
+                            </span>
+                        </td>
+                        <td>{{ plot.total_area }} sq.m</td>
+                        <td>{{ plot.owner_name|truncatechars:25 }}</td>
+                        <td>
+                            {% if plot.possession_status == 'YES' %}
+                                <span class="badge bg-success">Yes</span>
+                                <small class="d-block text-muted">{{ plot.possession_letter_no|truncatechars:15 }}</small>
+                            {% else %}
+                                <span class="badge bg-danger">No</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="badge bg-{% if plot.construction_status == 'COMPLETED' %}success{% elif plot.construction_status == 'IN_PROGRESS' %}primary{% elif plot.construction_status == 'HALTED' %}danger{% else %}secondary{% endif %}">
+                                {{ plot.get_construction_status_display }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge bg-{% if plot.on_ground_status == 'OPERATIONAL' %}success{% elif plot.on_ground_status == 'CONSTRUCTION' %}primary{% elif plot.on_ground_status == 'VACANT' %}info{% else %}secondary{% endif %}">
+                                {{ plot.get_on_ground_status_display }}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <a href="{% url 'plot_detail' plot.plot_no %}" class="btn btn-info" title="View">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                <a href="{% url 'plot_update' plot.plot_no %}" class="btn btn-primary" title="Edit">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <button type="button" class="btn btn-danger" title="Delete" 
+                                        onclick="confirmDelete('{{ plot.plot_no }}')">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="9" class="text-center py-5">
+                            <i class="fas fa-map-marked-alt fa-3x text-muted mb-3"></i>
+                            <h5 class="text-muted">No Plot Records Found</h5>
+                            <p class="text-muted">Click "Add New Plot" to create your first record.</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- Pagination -->
+        {% if page_obj.has_other_pages %}
+        <nav aria-label="Page navigation" class="mt-4">
+            <ul class="pagination justify-content-center">
+                {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page=1{% if search_query %}&search={{ search_query }}{% endif %}{% if category %}&category={{ category }}{% endif %}{% if possession %}&possession={{ possession }}{% endif %}">
+                        <i class="fas fa-angle-double-left"></i>
+                    </a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if category %}&category={{ category }}{% endif %}{% if possession %}&possession={{ possession }}{% endif %}">
+                        <i class="fas fa-angle-left"></i>
+                    </a>
+                </li>
+                {% endif %}
+
+                {% for num in page_obj.paginator.page_range %}
+                    {% if page_obj.number == num %}
+                    <li class="page-item active">
+                        <span class="page-link">{{ num }}</span>
+                    </li>
+                    {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ num }}{% if search_query %}&search={{ search_query }}{% endif %}{% if category %}&category={{ category }}{% endif %}{% if possession %}&possession={{ possession }}{% endif %}">{{ num }}</a>
+                    </li>
+                    {% endif %}
+                {% endfor %}
+
+                {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if category %}&category={{ category }}{% endif %}{% if possession %}&possession={{ possession }}{% endif %}">
+                        <i class="fas fa-angle-right"></i>
+                    </a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% if search_query %}&search={{ search_query }}{% endif %}{% if category %}&category={{ category }}{% endif %}{% if possession %}&possession={{ possession }}{% endif %}">
+                        <i class="fas fa-angle-double-right"></i>
+                    </a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+        
+        <!-- Export Options -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="btn-group">
+                    <button class="btn btn-outline-secondary btn-sm" onclick="exportTable('csv')">
+                        <i class="fas fa-file-csv me-2"></i>Export to CSV
+                    </button>
+                    <button class="btn btn-outline-secondary btn-sm" onclick="exportTable('excel')">
+                        <i class="fas fa-file-excel me-2"></i>Export to Excel
+                    </button>
+                    <button class="btn btn-outline-secondary btn-sm" onclick="window.print()">
+                        <i class="fas fa-print me-2"></i>Print
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title">
+                    <i class="fas fa-exclamation-triangle me-2"></i>Confirm Delete
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete Plot <strong id="deletePlotNo"></strong>?</p>
+                <p class="text-muted small">This action cannot be undone. The record will be moved to history.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="fas fa-times me-2"></i>Cancel
+                </button>
+                <form id="deleteForm" method="post" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">
+                        <i class="fas fa-trash me-2"></i>Delete
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Delete confirmation
+    function confirmDelete(plotNo) {
+        document.getElementById('deletePlotNo').textContent = plotNo;
+        document.getElementById('deleteForm').action = `/plots/${plotNo}/delete/`;
+        new bootstrap.Modal(document.getElementById('deleteModal')).show();
+    }
+    
+    // Export functionality
+    function exportTable(format) {
+        const searchParams = new URLSearchParams(window.location.search);
+        window.location.href = `/plots/export/?format=${format}&${searchParams.toString()}`;
+    }
+    
+    // Auto-submit filter on select change (optional)
+    document.querySelectorAll('select[name="category"], select[name="possession"], select[name="status"]').forEach(select => {
+        select.addEventListener('change', function() {
+            this.form.submit();
+        });
+    });
+</script>
+{% endblock %}

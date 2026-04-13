@@ -1,0 +1,623 @@
+<!-- plots/templates/plots/dashboard.html -->
+{% extends 'plots/base.html' %}
+{% load static %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block extra_css %}
+<!-- Chart.js CSS -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.css">
+<style>
+    .stat-card {
+        transition: transform 0.3s, box-shadow 0.3s;
+        border: none;
+        border-radius: 15px;
+        overflow: hidden;
+    }
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+    }
+    .stat-icon {
+        font-size: 3rem;
+        opacity: 0.3;
+        position: absolute;
+        right: 20px;
+        bottom: 20px;
+    }
+    .chart-container {
+        position: relative;
+        height: 300px;
+        width: 100%;
+    }
+    .activity-item {
+        padding: 10px;
+        border-left: 3px solid transparent;
+        transition: background-color 0.2s;
+    }
+    .activity-item:hover {
+        background-color: #f8f9fa;
+    }
+    .activity-item.create {
+        border-left-color: #28a745;
+    }
+    .activity-item.update {
+        border-left-color: #ffc107;
+    }
+    .progress-bar-custom {
+        height: 8px;
+        border-radius: 4px;
+    }
+    .badge-possession-yes {
+        background: linear-gradient(135deg, #28a745, #20c997);
+    }
+    .badge-possession-no {
+        background: linear-gradient(135deg, #dc3545, #e74c3c);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4">
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>
+            <i class="fas fa-tachometer-alt me-2 text-primary"></i>
+            Dashboard
+        </h2>
+        <div class="text-muted">
+            <i class="fas fa-calendar me-1"></i>
+            {% now "l, F j, Y" %}
+        </div>
+    </div>
+
+    <!-- Key Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card stat-card bg-primary text-white h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="small">Total Plots</div>
+                            <div class="display-4 fw-bold">{{ total_plots }}</div>
+                            <div class="small mt-2">
+                                <i class="fas fa-arrow-up me-1"></i>
+                                Total Area: {{ total_area }} sq.m
+                            </div>
+                        </div>
+                        <i class="fas fa-map-marked-alt stat-icon"></i>
+                    </div>
+                </div>
+                <div class="card-footer bg-transparent border-0 small">
+                    <span class="text-white-50">Average area: {{ avg_area }} sq.m</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card stat-card bg-success text-white h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="small">With Possession</div>
+                            <div class="display-4 fw-bold">{{ possession_yes }}</div>
+                            <div class="small mt-2">
+                                <i class="fas fa-percentage me-1"></i>
+                                {% widthratio possession_yes total_plots 100 %}% of total
+                            </div>
+                        </div>
+                        <i class="fas fa-key stat-icon"></i>
+                    </div>
+                </div>
+                <div class="card-footer bg-transparent border-0 small">
+                    <span class="text-white-50">Without: {{ possession_no }}</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card stat-card bg-info text-white h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="small">Operational</div>
+                            <div class="display-4 fw-bold">{{ operational_plots }}</div>
+                            <div class="small mt-2">
+                                <i class="fas fa-hard-hat me-1"></i>
+                                Under Construction: {{ under_construction }}
+                            </div>
+                        </div>
+                        <i class="fas fa-industry stat-icon"></i>
+                    </div>
+                </div>
+                <div class="card-footer bg-transparent border-0 small">
+                    <span class="text-white-50">Active industrial units</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card stat-card bg-warning text-white h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="small">With Violations</div>
+                            <div class="display-4 fw-bold">{{ with_violations }}</div>
+                            <div class="small mt-2">
+                                <i class="fas fa-exclamation-triangle me-1"></i>
+                                Need attention
+                            </div>
+                        </div>
+                        <i class="fas fa-gavel stat-icon"></i>
+                    </div>
+                </div>
+                <div class="card-footer bg-transparent border-0 small">
+                    <span class="text-white-50">Critical: {{ violation_counts.3|default:0 }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Row 1 -->
+    <div class="row mb-4">
+        <!-- Category Distribution -->
+        <div class="col-xl-4 col-lg-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-white">
+                    <h6 class="mb-0">
+                        <i class="fas fa-pie-chart me-2 text-primary"></i>
+                        Plot Category Distribution
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container">
+                        <canvas id="categoryChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Construction Status -->
+        <div class="col-xl-4 col-lg-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-white">
+                    <h6 class="mb-0">
+                        <i class="fas fa-chart-bar me-2 text-success"></i>
+                        Construction Status
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container">
+                        <canvas id="constructionChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- On Ground Status -->
+        <div class="col-xl-4 col-lg-12 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-white">
+                    <h6 class="mb-0">
+                        <i class="fas fa-chart-pie me-2 text-info"></i>
+                        On Ground Status
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container">
+                        <canvas id="groundStatusChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Row 2 -->
+    <div class="row mb-4">
+        <!-- Monthly Additions -->
+        <div class="col-xl-6 col-lg-12 mb-4">
+            <div class="card">
+                <div class="card-header bg-white">
+                    <h6 class="mb-0">
+                        <i class="fas fa-chart-line me-2 text-primary"></i>
+                        Monthly Plot Additions (Last 6 Months)
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container" style="height: 300px;">
+                        <canvas id="monthlyChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Violation Status -->
+        <div class="col-xl-6 col-lg-12 mb-4">
+            <div class="card">
+                <div class="card-header bg-white">
+                    <h6 class="mb-0">
+                        <i class="fas fa-exclamation-triangle me-2 text-danger"></i>
+                        Violation Status Breakdown
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container" style="height: 300px;">
+                        <canvas id="violationChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Row 3 -->
+    <div class="row mb-4">
+        <!-- Ownership Distribution -->
+        <div class="col-xl-6 col-lg-12 mb-4">
+            <div class="card">
+                <div class="card-header bg-white">
+                    <h6 class="mb-0">
+                        <i class="fas fa-users me-2 text-warning"></i>
+                        Ownership Type Distribution
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container" style="height: 300px;">
+                        <canvas id="ownershipChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Top Projects by Area -->
+        <div class="col-xl-6 col-lg-12 mb-4">
+            <div class="card">
+                <div class="card-header bg-white">
+                    <h6 class="mb-0">
+                        <i class="fas fa-trophy me-2 text-success"></i>
+                        Top Projects by Area
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Project Name</th>
+                                    <th class="text-end">Total Area (sq.m)</th>
+                                    <th class="text-end">% of Total</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for project in top_projects %}
+                                <tr>
+                                    <td>{{ project.project_name|truncatechars:30 }}</td>
+                                    <td class="text-end">{{ project.total_area|floatformat:2 }}</td>
+                                    <td class="text-end">
+                                        {% widthratio project.total_area total_area 100 %}%
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="3" class="text-center">No projects found</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activity Row -->
+    <div class="row mb-4">
+        <!-- Recent Plots -->
+        <div class="col-xl-6 col-lg-12 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-white">
+                    <h6 class="mb-0">
+                        <i class="fas fa-clock me-2 text-primary"></i>
+                        Recently Added Plots
+                    </h6>
+                </div>
+                <div class="card-body p-0">
+                    <div class="list-group list-group-flush">
+                        {% for plot in recent_plots %}
+                        <a href="{% url 'plot_detail' plot.plot_no %}" class="list-group-item list-group-item-action activity-item create">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <strong>{{ plot.plot_no }}</strong> - {{ plot.project_name|truncatechars:25 }}
+                                    <br>
+                                    <small class="text-muted">
+                                        <i class="fas fa-user me-1"></i>{{ plot.owner_name|truncatechars:20 }}
+                                    </small>
+                                </div>
+                                <div class="text-end">
+                                    <span class="badge bg-success">New</span>
+                                    <br>
+                                    <small class="text-muted">{{ plot.created_at|timesince }} ago</small>
+                                </div>
+                            </div>
+                        </a>
+                        {% empty %}
+                        <div class="list-group-item text-center text-muted">
+                            No recent plots added
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Updates -->
+        <div class="col-xl-6 col-lg-12 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-white">
+                    <h6 class="mb-0">
+                        <i class="fas fa-edit me-2 text-warning"></i>
+                        Recently Updated Plots
+                    </h6>
+                </div>
+                <div class="card-body p-0">
+                    <div class="list-group list-group-flush">
+                        {% for plot in recent_updates %}
+                        <a href="{% url 'plot_detail' plot.plot_no %}" class="list-group-item list-group-item-action activity-item update">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <strong>{{ plot.plot_no }}</strong> - {{ plot.project_name|truncatechars:25 }}
+                                    <br>
+                                    <small class="text-muted">
+                                        <i class="fas fa-calendar me-1"></i>Updated by {{ plot.updated_by|default:"System" }}
+                                    </small>
+                                </div>
+                                <div class="text-end">
+                                    <span class="badge bg-warning text-dark">Updated</span>
+                                    <br>
+                                    <small class="text-muted">{{ plot.updated_at|timesince }} ago</small>
+                                </div>
+                            </div>
+                        </a>
+                        {% empty %}
+                        <div class="list-group-item text-center text-muted">
+                            No recent updates
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions Row -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-white">
+                    <h6 class="mb-0">
+                        <i class="fas fa-bolt me-2 text-primary"></i>
+                        Quick Actions
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row g-2">
+                        <div class="col-md-3 col-6">
+                            <a href="{% url 'plot_create' %}" class="btn btn-outline-primary w-100 py-3">
+                                <i class="fas fa-plus-circle fa-2x mb-2"></i>
+                                <br>Add New Plot
+                            </a>
+                        </div>
+                        <div class="col-md-3 col-6">
+                            <a href="{% url 'plot_list' %}" class="btn btn-outline-success w-100 py-3">
+                                <i class="fas fa-list fa-2x mb-2"></i>
+                                <br>View All Plots
+                            </a>
+                        </div>
+                        <div class="col-md-3 col-6">
+                            <a href="/admin/" class="btn btn-outline-warning w-100 py-3">
+                                <i class="fas fa-cog fa-2x mb-2"></i>
+                                <br>Admin Panel
+                            </a>
+                        </div>
+                        <div class="col-md-3 col-6">
+                            <a href="#" onclick="window.print()" class="btn btn-outline-secondary w-100 py-3">
+                                <i class="fas fa-print fa-2x mb-2"></i>
+                                <br>Print Dashboard
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+
+<script>
+    // Category Pie Chart
+    const categoryCtx = document.getElementById('categoryChart').getContext('2d');
+    new Chart(categoryCtx, {
+        type: 'pie',
+        data: {
+            labels: {{ categories|safe }},
+            datasets: [{
+                data: {{ category_counts|safe }},
+                backgroundColor: [
+                    '#4e73df', '#1cc88a', '#36b9cc', '#f6c23e', '#e74a3b'
+                ],
+                hoverOffset: 4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom'
+                }
+            }
+        }
+    });
+
+    // Construction Status Bar Chart
+    const constructionCtx = document.getElementById('constructionChart').getContext('2d');
+    new Chart(constructionCtx, {
+        type: 'bar',
+        data: {
+            labels: {{ construction_labels|safe }},
+            datasets: [{
+                label: 'Number of Plots',
+                data: {{ construction_counts|safe }},
+                backgroundColor: [
+                    '#4e73df', '#1cc88a', '#36b9cc', '#e74a3b'
+                ],
+                borderColor: '#ffffff',
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        stepSize: 1
+                    }
+                }
+            }
+        }
+    });
+
+    // On Ground Status Doughnut Chart
+    const groundCtx = document.getElementById('groundStatusChart').getContext('2d');
+    new Chart(groundCtx, {
+        type: 'doughnut',
+        data: {
+            labels: {{ ground_labels|safe }},
+            datasets: [{
+                data: {{ ground_counts|safe }},
+                backgroundColor: [
+                    '#4e73df', '#1cc88a', '#36b9cc', '#f6c23e', '#e74a3b'
+                ],
+                hoverOffset: 4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom'
+                }
+            }
+        }
+    });
+
+    // Monthly Additions Line Chart
+    const monthlyCtx = document.getElementById('monthlyChart').getContext('2d');
+    new Chart(monthlyCtx, {
+        type: 'line',
+        data: {
+            labels: {{ monthly_labels|safe }},
+            datasets: [{
+                label: 'New Plots',
+                data: {{ monthly_data|safe }},
+                backgroundColor: 'rgba(78, 115, 223, 0.05)',
+                borderColor: '#4e73df',
+                pointBackgroundColor: '#4e73df',
+                pointBorderColor: '#ffffff',
+                pointHoverRadius: 7,
+                pointHoverBackgroundColor: '#4e73df',
+                pointHoverBorderColor: '#ffffff',
+                pointHitRadius: 10,
+                pointBorderWidth: 2,
+                tension: 0.3,
+                fill: true
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        stepSize: 1
+                    }
+                }
+            }
+        }
+    });
+
+    // Violation Status Pie Chart
+    const violationCtx = document.getElementById('violationChart').getContext('2d');
+    new Chart(violationCtx, {
+        type: 'pie',
+        data: {
+            labels: {{ violation_labels|safe }},
+            datasets: [{
+                data: {{ violation_counts|safe }},
+                backgroundColor: {{ violation_colors|safe }},
+                hoverOffset: 4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom'
+                }
+            }
+        }
+    });
+
+    // Ownership Distribution Bar Chart
+    const ownershipCtx = document.getElementById('ownershipChart').getContext('2d');
+    new Chart(ownershipCtx, {
+        type: 'bar',
+        data: {
+            labels: {{ ownership_labels|safe }},
+            datasets: [{
+                label: 'Number of Plots',
+                data: {{ ownership_counts|safe }},
+                backgroundColor: '#36b9cc',
+                borderColor: '#ffffff',
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        stepSize: 1
+                    }
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}
