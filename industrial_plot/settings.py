@@ -15,7 +15,7 @@ SECRET_KEY = 'django-insecure-ugmc$$_^7c-$!w-&s*m_g%h$ol0-$-xs20z9p9xi@8vg5&&m2-
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ["*"]
 
 # Application definition
 INSTALLED_APPS = [
@@ -106,3 +106,7 @@ LOGOUT_REDIRECT_URL = '/login/'
 import os
 MEDIA_URL  = '/media/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
+
+
+STATIC_URL = "static/"
+STATIC_ROOT = BASE_DIR / "staticfiles"

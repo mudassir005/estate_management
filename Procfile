@@ -1,0 +1,1 @@
+web: gunicorn industrial_plot.wsgi:application
