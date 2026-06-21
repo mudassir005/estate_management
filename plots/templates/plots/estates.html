@@ -1,0 +1,834 @@
+{% extends 'plots/base.html' %}
+{% block title %}Industrial Estates{% endblock %}
+ 
+{% block extra_css %}
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap');
+ 
+.estates-page {
+  font-family: 'DM Sans', sans-serif;
+}
+ 
+/* ── Hero Banner ── */
+.estates-hero {
+  background: #0a3d1f;
+  border-radius: 16px;
+  padding: 52px 48px;
+  margin-bottom: 40px;
+  position: relative;
+  overflow: hidden;
+}
+ 
+.estates-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    repeating-linear-gradient(45deg, transparent, transparent 40px,
+      rgba(201,168,76,0.04) 40px, rgba(201,168,76,0.04) 41px),
+    repeating-linear-gradient(-45deg, transparent, transparent 40px,
+      rgba(201,168,76,0.04) 40px, rgba(201,168,76,0.04) 41px);
+}
+ 
+.estates-hero::after {
+  content: '';
+  position: absolute;
+  right: -80px;
+  top: -80px;
+  width: 400px;
+  height: 400px;
+  border-radius: 50%;
+  border: 1px solid rgba(201,168,76,0.1);
+}
+ 
+.hero-inner { position: relative; z-index: 2; }
+ 
+.hero-eyebrow {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: #c9a84c;
+  margin-bottom: 10px;
+}
+ 
+.hero-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 42px;
+  font-weight: 700;
+  color: #fff;
+  line-height: 1.15;
+  margin-bottom: 12px;
+  letter-spacing: -0.5px;
+}
+ 
+.hero-sub {
+  font-size: 14px;
+  color: rgba(255,255,255,0.5);
+  font-weight: 300;
+  max-width: 500px;
+  line-height: 1.7;
+  margin-bottom: 32px;
+}
+ 
+.hero-stats {
+  display: flex;
+  gap: 40px;
+  flex-wrap: wrap;
+}
+ 
+.hero-stat-val {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 32px;
+  font-weight: 700;
+  color: #c9a84c;
+  line-height: 1;
+}
+ 
+.hero-stat-lbl {
+  font-size: 11px;
+  color: rgba(255,255,255,0.4);
+  letter-spacing: 0.5px;
+  margin-top: 4px;
+}
+ 
+/* ── Section Header ── */
+.section-header {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+ 
+.section-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 28px;
+  font-weight: 600;
+  color: #0a3d1f;
+  margin: 0;
+}
+ 
+.section-line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, #c9a84c44, transparent);
+}
+ 
+/* ── Estate Cards ── */
+.estates-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 24px;
+  margin-bottom: 40px;
+}
+ 
+.estate-card {
+  background: #fff;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06), 0 8px 32px rgba(0,0,0,0.04);
+  transition: transform 0.3s cubic-bezier(0.22,1,0.36,1),
+              box-shadow 0.3s ease;
+  animation: card-in 0.6s cubic-bezier(0.22,1,0.36,1) both;
+}
+ 
+.estate-card:nth-child(1) { animation-delay: 0.05s; }
+.estate-card:nth-child(2) { animation-delay: 0.12s; }
+.estate-card:nth-child(3) { animation-delay: 0.19s; }
+.estate-card:nth-child(4) { animation-delay: 0.26s; }
+ 
+@keyframes card-in {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+ 
+.estate-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 12px 40px rgba(0,0,0,0.12), 0 2px 8px rgba(0,0,0,0.06);
+}
+ 
+/* Image area with overlay */
+.card-image {
+  position: relative;
+  height: 200px;
+  overflow: hidden;
+  background: #0a3d1f;
+}
+ 
+.card-image-bg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.7;
+  transition: transform 0.5s ease, opacity 0.3s;
+}
+ 
+.estate-card:hover .card-image-bg {
+  transform: scale(1.04);
+  opacity: 0.8;
+}
+ 
+/* Illustrated fallback SVG backgrounds */
+.card-image-svg {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+ 
+.card-image-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(10,61,31,0.2) 0%,
+    rgba(10,61,31,0.7) 100%
+  );
+}
+ 
+.card-badge {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  background: #c9a84c;
+  color: #0a3d1f;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 20px;
+}
+ 
+.card-number {
+  position: absolute;
+  bottom: 14px;
+  right: 16px;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 56px;
+  font-weight: 700;
+  color: rgba(255,255,255,0.12);
+  line-height: 1;
+  user-select: none;
+}
+ 
+.card-location-tag {
+  position: absolute;
+  bottom: 14px;
+  left: 14px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: rgba(255,255,255,0.8);
+  font-size: 12px;
+}
+ 
+/* Card body */
+.card-body-custom {
+  padding: 24px;
+}
+ 
+.card-estate-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 22px;
+  font-weight: 700;
+  color: #0a3d1f;
+  margin-bottom: 4px;
+  line-height: 1.2;
+}
+ 
+.card-type-tag {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: #c9a84c;
+  margin-bottom: 12px;
+}
+ 
+.card-desc {
+  font-size: 13px;
+  color: #666;
+  line-height: 1.7;
+  font-weight: 300;
+  margin-bottom: 20px;
+}
+ 
+/* Mini stats row */
+.card-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  background: #f0ede7;
+  border-radius: 10px;
+  overflow: hidden;
+  margin-bottom: 20px;
+}
+ 
+.card-stat {
+  background: #faf8f3;
+  padding: 12px 10px;
+  text-align: center;
+}
+ 
+.card-stat-val {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: #0a3d1f;
+  line-height: 1;
+}
+ 
+.card-stat-lbl {
+  font-size: 9.5px;
+  color: #aaa;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  margin-top: 3px;
+}
+ 
+/* Tags */
+.card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 20px;
+}
+ 
+.card-tag {
+  font-size: 11px;
+  color: #555;
+  background: #f4f6f9;
+  border: 1px solid #e8e4dc;
+  border-radius: 20px;
+  padding: 3px 10px;
+  font-weight: 400;
+}
+ 
+/* Card footer */
+.card-footer-custom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 16px;
+  border-top: 1px solid #f0ede7;
+}
+ 
+.card-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #27ae60;
+  font-weight: 500;
+}
+ 
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #27ae60;
+  animation: pulse-dot 2s ease-in-out infinite;
+}
+ 
+@keyframes pulse-dot {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(39,174,96,0.4); }
+  50%       { box-shadow: 0 0 0 5px rgba(39,174,96,0); }
+}
+ 
+.card-link {
+  font-size: 12px;
+  font-weight: 500;
+  color: #0a3d1f;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  transition: gap 0.2s;
+}
+ 
+.card-link:hover { gap: 9px; color: #1e8449; }
+ 
+/* ── Contact Strip ── */
+.contact-strip {
+  background: #fff;
+  border: 1px solid #e8e4dc;
+  border-radius: 16px;
+  padding: 28px 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+ 
+.contact-strip-left h5 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: #0a3d1f;
+  margin-bottom: 4px;
+}
+ 
+.contact-strip-left p {
+  font-size: 13px;
+  color: #888;
+  margin: 0;
+}
+ 
+.contact-items {
+  display: flex;
+  gap: 28px;
+  flex-wrap: wrap;
+}
+ 
+.contact-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #444;
+}
+ 
+.contact-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: #f0f7f3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #0a3d1f;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+</style>
+{% endblock %}
+ 
+{% block content %}
+<div class="estates-page">
+ 
+  <!-- Hero -->
+  <div class="estates-hero">
+    <div class="hero-inner">
+      <div class="hero-eyebrow">Punjab Small Industries Corporation</div>
+      <h1 class="hero-title">Industrial Estates<br>under PSIC</h1>
+      <p class="hero-sub">
+        PSIC manages a network of Small Industrial Estates (SIEs) across Punjab,
+        providing developed plots, infrastructure, and support services to small
+        and medium enterprises.
+      </p>
+      <div class="hero-stats">
+        <div>
+          <div class="hero-stat-val">4</div>
+          <div class="hero-stat-lbl">Estates in Region</div>
+        </div>
+        <div>
+          <div class="hero-stat-val">460+</div>
+          <div class="hero-stat-lbl">Total Plots</div>
+        </div>
+        <div>
+          <div class="hero-stat-val">320+</div>
+          <div class="hero-stat-lbl">Active Units</div>
+        </div>
+        <div>
+          <div class="hero-stat-val">12,000+</div>
+          <div class="hero-stat-lbl">Employment Generated</div>
+        </div>
+      </div>
+    </div>
+  </div>
+ 
+  <!-- Section Header -->
+  <div class="section-header">
+    <h2 class="section-title">Our Estates</h2>
+    <div class="section-line"></div>
+    <span style="font-size:12px;color:#aaa;white-space:nowrap">4 Locations</span>
+  </div>
+ 
+  <!-- Cards Grid -->
+  <div class="estates-grid">
+ 
+    <!-- 1. Jhelum -->
+    <div class="estate-card">
+      <div class="card-image" style="background: linear-gradient(135deg, #0a3d1f 0%, #1a5c35 50%, #0d2e17 100%);">
+        <div class="card-image-svg">
+          <svg viewBox="0 0 400 200" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+            <!-- Sky gradient -->
+            <defs>
+              <linearGradient id="sky1" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#0a3d1f" stop-opacity="0.3"/>
+                <stop offset="100%" stop-color="#1e8449" stop-opacity="0.1"/>
+              </linearGradient>
+            </defs>
+            <!-- Ground -->
+            <rect x="0" y="140" width="400" height="60" fill="rgba(10,61,31,0.4)"/>
+            <!-- Factory buildings -->
+            <rect x="30" y="90" width="60" height="50" fill="rgba(255,255,255,0.08)"/>
+            <rect x="35" y="80" width="15" height="10" fill="rgba(255,255,255,0.12)"/><!-- chimney -->
+            <rect x="55" y="78" width="10" height="12" fill="rgba(255,255,255,0.12)"/>
+            <rect x="100" y="70" width="90" height="70" fill="rgba(255,255,255,0.06)"/>
+            <rect x="110" y="60" width="20" height="10" fill="rgba(255,255,255,0.1)"/>
+            <rect x="140" y="55" width="14" height="15" fill="rgba(255,255,255,0.1)"/>
+            <!-- Windows -->
+            <rect x="108" y="85" width="10" height="10" fill="rgba(201,168,76,0.3)"/>
+            <rect x="125" y="85" width="10" height="10" fill="rgba(201,168,76,0.3)"/>
+            <rect x="142" y="85" width="10" height="10" fill="rgba(201,168,76,0.2)"/>
+            <rect x="159" y="85" width="10" height="10" fill="rgba(201,168,76,0.3)"/>
+            <!-- Road -->
+            <rect x="0" y="145" width="400" height="8" fill="rgba(255,255,255,0.05)"/>
+            <rect x="50" y="148" width="30" height="2" fill="rgba(255,255,255,0.15)"/>
+            <rect x="110" y="148" width="30" height="2" fill="rgba(255,255,255,0.15)"/>
+            <rect x="200" y="148" width="30" height="2" fill="rgba(255,255,255,0.15)"/>
+            <!-- Small building right -->
+            <rect x="280" y="100" width="50" height="40" fill="rgba(255,255,255,0.07)"/>
+            <rect x="350" y="85" width="40" height="55" fill="rgba(255,255,255,0.05)"/>
+            <!-- Smoke -->
+            <circle cx="42" cy="72" r="5" fill="rgba(255,255,255,0.06)"/>
+            <circle cx="46" cy="62" r="6" fill="rgba(255,255,255,0.04)"/>
+            <circle cx="62" cy="68" r="4" fill="rgba(255,255,255,0.05)"/>
+          </svg>
+        </div>
+        <div class="card-image-overlay"></div>
+        <div class="card-badge">SIE • Jhelum</div>
+        <div class="card-number">01</div>
+        <div class="card-location-tag">
+          <i class="fas fa-map-marker-alt"></i> Jhelum, Punjab
+        </div>
+      </div>
+      <div class="card-body-custom">
+        <div class="card-type-tag">Small Industrial Estate</div>
+        <div class="card-estate-name">Jhelum SIE</div>
+        <p class="card-desc">
+          Located along the Grand Trunk Road corridor, Jhelum SIE is one of the
+          oldest and most established estates in the region. It hosts a diverse
+          range of light engineering, chemical, and food processing units serving
+          local and export markets.
+        </p>
+        <div class="card-stats">
+          <div class="card-stat">
+            <div class="card-stat-val">128</div>
+            <div class="card-stat-lbl">Total Plots</div>
+          </div>
+          <div class="card-stat">
+            <div class="card-stat-val">94</div>
+            <div class="card-stat-lbl">Operational</div>
+          </div>
+          <div class="card-stat">
+            <div class="card-stat-val">3,200+</div>
+            <div class="card-stat-lbl">Jobs</div>
+          </div>
+        </div>
+        <div class="card-tags">
+          <span class="card-tag">Light Engineering</span>
+          <span class="card-tag">Food Processing</span>
+          <span class="card-tag">Chemicals</span>
+          <span class="card-tag">GT Road Access</span>
+        </div>
+        <div class="card-footer-custom">
+          <div class="card-status">
+            <span class="status-dot"></span> Active & Operational
+          </div>
+          <a href="#" class="card-link">
+            View Details <i class="fas fa-arrow-right" style="font-size:10px"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+ 
+    <!-- 2. Taxila -->
+    <div class="estate-card">
+      <div class="card-image" style="background: linear-gradient(135deg, #1a2a3a 0%, #2c4a6e 50%, #0d1e30 100%);">
+        <div class="card-image-svg">
+          <svg viewBox="0 0 400 200" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+            <defs>
+              <linearGradient id="sky2" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#1a2a3a" stop-opacity="0.5"/>
+                <stop offset="100%" stop-color="#2c4a6e" stop-opacity="0.2"/>
+              </linearGradient>
+            </defs>
+            <rect x="0" y="130" width="400" height="70" fill="rgba(26,42,58,0.5)"/>
+            <!-- Large factory complex -->
+            <rect x="20" y="60" width="120" height="70" fill="rgba(255,255,255,0.07)"/>
+            <rect x="30" y="48" width="18" height="12" fill="rgba(255,255,255,0.1)"/>
+            <rect x="58" y="44" width="14" height="16" fill="rgba(255,255,255,0.1)"/>
+            <rect x="82" y="50" width="12" height="10" fill="rgba(255,255,255,0.1)"/>
+            <!-- Windows grid -->
+            <rect x="28" y="72" width="12" height="10" fill="rgba(201,168,76,0.35)"/>
+            <rect x="48" y="72" width="12" height="10" fill="rgba(201,168,76,0.25)"/>
+            <rect x="68" y="72" width="12" height="10" fill="rgba(201,168,76,0.35)"/>
+            <rect x="88" y="72" width="12" height="10" fill="rgba(201,168,76,0.2)"/>
+            <rect x="108" y="72" width="12" height="10" fill="rgba(201,168,76,0.35)"/>
+            <rect x="28" y="90" width="12" height="10" fill="rgba(201,168,76,0.2)"/>
+            <rect x="48" y="90" width="12" height="10" fill="rgba(201,168,76,0.35)"/>
+            <rect x="68" y="90" width="12" height="10" fill="rgba(201,168,76,0.25)"/>
+            <!-- Crane -->
+            <line x1="250" y1="40" x2="250" y2="130" stroke="rgba(255,255,255,0.15)" stroke-width="3"/>
+            <line x1="250" y1="45" x2="310" y2="45" stroke="rgba(255,255,255,0.15)" stroke-width="2"/>
+            <line x1="295" y1="45" x2="295" y2="90" stroke="rgba(255,255,255,0.1)" stroke-width="1.5"/>
+            <!-- Building 2 -->
+            <rect x="170" y="80" width="70" height="50" fill="rgba(255,255,255,0.06)"/>
+            <rect x="320" y="95" width="60" height="35" fill="rgba(255,255,255,0.05)"/>
+            <!-- Road markings -->
+            <rect x="0" y="138" width="400" height="6" fill="rgba(255,255,255,0.04)"/>
+            <!-- Smoke plumes -->
+            <circle cx="38" cy="38" r="6" fill="rgba(255,255,255,0.07)"/>
+            <circle cx="44" cy="28" r="8" fill="rgba(255,255,255,0.05)"/>
+            <circle cx="66" cy="34" r="5" fill="rgba(255,255,255,0.06)"/>
+          </svg>
+        </div>
+        <div class="card-image-overlay" style="background: linear-gradient(to bottom, rgba(26,42,58,0.2), rgba(26,42,58,0.75))"></div>
+        <div class="card-badge" style="background:#3d8bcd;color:#fff">SIE • Taxila</div>
+        <div class="card-number">02</div>
+        <div class="card-location-tag">
+          <i class="fas fa-map-marker-alt"></i> Taxila, Rawalpindi
+        </div>
+      </div>
+      <div class="card-body-custom">
+        <div class="card-type-tag">Small Industrial Estate</div>
+        <div class="card-estate-name">Taxila SIE</div>
+        <p class="card-desc">
+          Situated in the historic city of Taxila near the Heavy Industries complex,
+          this estate specialises in engineering and metal fabrication industries.
+          Its proximity to the M-1 Motorway and Rawalpindi makes it a prime
+          location for manufacturing and logistics.
+        </p>
+        <div class="card-stats">
+          <div class="card-stat">
+            <div class="card-stat-val">112</div>
+            <div class="card-stat-lbl">Total Plots</div>
+          </div>
+          <div class="card-stat">
+            <div class="card-stat-val">81</div>
+            <div class="card-stat-lbl">Operational</div>
+          </div>
+          <div class="card-stat">
+            <div class="card-stat-val">2,800+</div>
+            <div class="card-stat-lbl">Jobs</div>
+          </div>
+        </div>
+        <div class="card-tags">
+          <span class="card-tag">Metal Fabrication</span>
+          <span class="card-tag">Engineering</span>
+          <span class="card-tag">Automobile Parts</span>
+          <span class="card-tag">M-1 Motorway</span>
+        </div>
+        <div class="card-footer-custom">
+          <div class="card-status">
+            <span class="status-dot"></span> Active & Operational
+          </div>
+          <a href="#" class="card-link">
+            View Details <i class="fas fa-arrow-right" style="font-size:10px"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+ 
+    <!-- 3. Gujar Khan -->
+    <div class="estate-card">
+      <div class="card-image" style="background: linear-gradient(135deg, #2d1a0a 0%, #6e3d10 50%, #3d2008 100%);">
+        <div class="card-image-svg">
+          <svg viewBox="0 0 400 200" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+            <!-- Hills in background -->
+            <ellipse cx="100" cy="160" rx="150" ry="50" fill="rgba(255,255,255,0.04)"/>
+            <ellipse cx="320" cy="155" rx="120" ry="45" fill="rgba(255,255,255,0.03)"/>
+            <!-- Ground -->
+            <rect x="0" y="145" width="400" height="55" fill="rgba(45,26,10,0.5)"/>
+            <!-- Small factory blocks - more spread out rural feel -->
+            <rect x="40" y="100" width="55" height="45" fill="rgba(255,255,255,0.08)"/>
+            <rect x="46" y="92" width="12" height="8" fill="rgba(255,255,255,0.12)"/>
+            <!-- Water tank -->
+            <rect x="130" y="80" width="16" height="50" fill="rgba(255,255,255,0.07)"/>
+            <ellipse cx="138" cy="80" rx="18" ry="8" fill="rgba(255,255,255,0.1)"/>
+            <!-- Buildings -->
+            <rect x="160" y="95" width="80" height="50" fill="rgba(255,255,255,0.06)"/>
+            <rect x="170" y="86" width="14" height="9" fill="rgba(255,255,255,0.1)"/>
+            <rect x="200" y="83" width="12" height="12" fill="rgba(255,255,255,0.1)"/>
+            <!-- Windows -->
+            <rect x="168" y="108" width="10" height="9" fill="rgba(201,168,76,0.3)"/>
+            <rect x="185" y="108" width="10" height="9" fill="rgba(201,168,76,0.2)"/>
+            <rect x="202" y="108" width="10" height="9" fill="rgba(201,168,76,0.3)"/>
+            <rect x="219" y="108" width="10" height="9" fill="rgba(201,168,76,0.2)"/>
+            <!-- Small shed -->
+            <rect x="290" y="115" width="70" height="30" fill="rgba(255,255,255,0.05)"/>
+            <rect x="350" y="100" width="40" height="45" fill="rgba(255,255,255,0.06)"/>
+            <!-- Road -->
+            <rect x="0" y="148" width="400" height="5" fill="rgba(255,255,255,0.04)"/>
+            <!-- Smoke -->
+            <circle cx="52" cy="84" r="5" fill="rgba(255,255,255,0.06)"/>
+            <circle cx="57" cy="74" r="7" fill="rgba(255,255,255,0.04)"/>
+          </svg>
+        </div>
+        <div class="card-image-overlay" style="background: linear-gradient(to bottom, rgba(45,26,10,0.2), rgba(45,26,10,0.72))"></div>
+        <div class="card-badge" style="background:#c9a84c;color:#2d1a0a">SIE • Gujar Khan</div>
+        <div class="card-number">03</div>
+        <div class="card-location-tag">
+          <i class="fas fa-map-marker-alt"></i> Gujar Khan, Rawalpindi
+        </div>
+      </div>
+      <div class="card-body-custom">
+        <div class="card-type-tag">Small Industrial Estate</div>
+        <div class="card-estate-name">Gujar Khan SIE</div>
+        <p class="card-desc">
+          Gujar Khan SIE serves the rapidly growing tehsil of Gujar Khan with
+          focus on agro-based and cottage industries. The estate benefits from
+          fertile agricultural surroundings and a skilled local workforce,
+          making it ideal for food processing and handicraft industries.
+        </p>
+        <div class="card-stats">
+          <div class="card-stat">
+            <div class="card-stat-val">96</div>
+            <div class="card-stat-lbl">Total Plots</div>
+          </div>
+          <div class="card-stat">
+            <div class="card-stat-val">68</div>
+            <div class="card-stat-lbl">Operational</div>
+          </div>
+          <div class="card-stat">
+            <div class="card-stat-val">1,900+</div>
+            <div class="card-stat-lbl">Jobs</div>
+          </div>
+        </div>
+        <div class="card-tags">
+          <span class="card-tag">Agro-based</span>
+          <span class="card-tag">Food Processing</span>
+          <span class="card-tag">Handicrafts</span>
+          <span class="card-tag">Cottage Industry</span>
+        </div>
+        <div class="card-footer-custom">
+          <div class="card-status">
+            <span class="status-dot"></span> Active & Operational
+          </div>
+          <a href="#" class="card-link">
+            View Details <i class="fas fa-arrow-right" style="font-size:10px"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+ 
+    <!-- 4. Chakwal -->
+    <div class="estate-card">
+      <div class="card-image" style="background: linear-gradient(135deg, #1a0a2e 0%, #3d1a6e 50%, #120820 100%);">
+        <div class="card-image-svg">
+          <svg viewBox="0 0 400 200" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+            <!-- Night sky feel -->
+            <circle cx="320" cy="30" r="2" fill="rgba(255,255,255,0.4)"/>
+            <circle cx="350" cy="20" r="1.5" fill="rgba(255,255,255,0.3)"/>
+            <circle cx="370" cy="40" r="1" fill="rgba(255,255,255,0.2)"/>
+            <circle cx="290" cy="15" r="1" fill="rgba(255,255,255,0.3)"/>
+            <!-- Ground -->
+            <rect x="0" y="140" width="400" height="60" fill="rgba(26,10,46,0.6)"/>
+            <!-- Modern factory block -->
+            <rect x="25" y="75" width="100" height="65" fill="rgba(255,255,255,0.07)"/>
+            <!-- Roof detail -->
+            <rect x="25" y="72" width="100" height="5" fill="rgba(255,255,255,0.1)"/>
+            <rect x="30" y="60" width="16" height="12" fill="rgba(255,255,255,0.12)"/>
+            <rect x="55" y="55" width="14" height="17" fill="rgba(255,255,255,0.12)"/>
+            <rect x="78" y="58" width="16" height="14" fill="rgba(255,255,255,0.1)"/>
+            <!-- Lit windows - evening effect -->
+            <rect x="32" y="86" width="14" height="11" fill="rgba(255,220,100,0.4)"/>
+            <rect x="52" y="86" width="14" height="11" fill="rgba(255,220,100,0.25)"/>
+            <rect x="72" y="86" width="14" height="11" fill="rgba(255,220,100,0.4)"/>
+            <rect x="92" y="86" width="14" height="11" fill="rgba(255,220,100,0.3)"/>
+            <rect x="32" y="104" width="14" height="11" fill="rgba(255,220,100,0.2)"/>
+            <rect x="52" y="104" width="14" height="11" fill="rgba(255,220,100,0.4)"/>
+            <rect x="72" y="104" width="14" height="11" fill="rgba(255,220,100,0.25)"/>
+            <rect x="92" y="104" width="14" height="11" fill="rgba(255,220,100,0.4)"/>
+            <!-- Power tower -->
+            <line x1="200" y1="50" x2="200" y2="140" stroke="rgba(255,255,255,0.1)" stroke-width="2"/>
+            <line x1="185" y1="65" x2="215" y2="65" stroke="rgba(255,255,255,0.1)" stroke-width="1.5"/>
+            <line x1="190" y1="80" x2="210" y2="80" stroke="rgba(255,255,255,0.1)" stroke-width="1.5"/>
+            <!-- Second building -->
+            <rect x="240" y="88" width="85" height="52" fill="rgba(255,255,255,0.06)"/>
+            <rect x="340" y="100" width="50" height="40" fill="rgba(255,255,255,0.05)"/>
+            <!-- Street lights -->
+            <line x1="160" y1="100" x2="160" y2="140" stroke="rgba(255,255,255,0.12)" stroke-width="1.5"/>
+            <circle cx="160" cy="99" r="5" fill="rgba(255,220,100,0.35)"/>
+            <line x1="230" y1="105" x2="230" y2="140" stroke="rgba(255,255,255,0.12)" stroke-width="1.5"/>
+            <circle cx="230" cy="104" r="5" fill="rgba(255,220,100,0.35)"/>
+          </svg>
+        </div>
+        <div class="card-image-overlay" style="background: linear-gradient(to bottom, rgba(26,10,46,0.15), rgba(26,10,46,0.72))"></div>
+        <div class="card-badge" style="background:#9b59b6;color:#fff">SIE • Chakwal</div>
+        <div class="card-number">04</div>
+        <div class="card-location-tag">
+          <i class="fas fa-map-marker-alt"></i> Chakwal, Punjab
+        </div>
+      </div>
+      <div class="card-body-custom">
+        <div class="card-type-tag">Small Industrial Estate</div>
+        <div class="card-estate-name">Chakwal SIE</div>
+        <p class="card-desc">
+          Chakwal SIE is a growing estate catering to the mineral-rich district
+          of Chakwal. Known for its ceramics, mineral processing, and construction
+          material industries, it leverages the region's abundant natural resources
+          and is well connected via the M-2 Motorway interchange.
+        </p>
+        <div class="card-stats">
+          <div class="card-stat">
+            <div class="card-stat-val">124</div>
+            <div class="card-stat-lbl">Total Plots</div>
+          </div>
+          <div class="card-stat">
+            <div class="card-stat-val">77</div>
+            <div class="card-stat-lbl">Operational</div>
+          </div>
+          <div class="card-stat">
+            <div class="card-stat-val">2,400+</div>
+            <div class="card-stat-lbl">Jobs</div>
+          </div>
+        </div>
+        <div class="card-tags">
+          <span class="card-tag">Ceramics</span>
+          <span class="card-tag">Mineral Processing</span>
+          <span class="card-tag">Construction Materials</span>
+          <span class="card-tag">M-2 Access</span>
+        </div>
+        <div class="card-footer-custom">
+          <div class="card-status">
+            <span class="status-dot"></span> Active & Operational
+          </div>
+          <a href="#" class="card-link">
+            View Details <i class="fas fa-arrow-right" style="font-size:10px"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+ 
+  </div><!-- /grid -->
+ 
+  <!-- Contact Strip -->
+  <div class="contact-strip">
+    <div class="contact-strip-left">
+      <h5>PSIC Estate Division — Regional Office</h5>
+      <p>For allotment queries, plot information, or estate visits</p>
+    </div>
+    <div class="contact-items">
+      <div class="contact-item">
+        <div class="contact-icon"><i class="fas fa-phone-alt"></i></div>
+        <div>
+          <div style="font-size:11px;color:#aaa;letter-spacing:.5px">Helpline</div>
+          <div style="font-weight:500">051-9280045</div>
+        </div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-icon"><i class="fas fa-envelope"></i></div>
+        <div>
+          <div style="font-size:11px;color:#aaa;letter-spacing:.5px">Email</div>
+          <div style="font-weight:500">estate@psic.gop.pk</div>
+        </div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-icon"><i class="fas fa-map-marker-alt"></i></div>
+        <div>
+          <div style="font-size:11px;color:#aaa;letter-spacing:.5px">Head Office</div>
+          <div style="font-weight:500">Rawalpindi</div>
+        </div>
+      </div>
+    </div>
+  </div>
+ 
+</div><!-- /estates-page -->
+{% endblock %}

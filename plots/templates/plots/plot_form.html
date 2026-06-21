@@ -1,441 +1,905 @@
-<!-- plots/templates/plots/plot_form.html -->
 {% extends 'plots/base.html' %}
-
 {% block title %}{{ title }}{% endblock %}
 
+{% block extra_css %}
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&display=swap');
+
+.form-page { font-family: 'DM Sans', sans-serif; max-width: 1100px; }
+
+/* ── Sticky progress sidebar ── */
+.form-nav {
+  position: sticky;
+  top: 20px;
+  background: #fff;
+  border-radius: 14px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+  padding: 20px 0;
+  overflow: hidden;
+}
+
+.form-nav-title {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: #aaa;
+  padding: 0 20px 12px;
+  border-bottom: 1px solid #f0ede7;
+  margin-bottom: 8px;
+}
+
+.form-nav a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 20px;
+  font-size: 12.5px;
+  color: #666;
+  text-decoration: none;
+  transition: all 0.15s;
+  border-left: 3px solid transparent;
+}
+
+.form-nav a:hover  { color: #0a3d1f; background: #f6faf7; }
+.form-nav a.active { color: #0a3d1f; background: #f0f7f3; border-left-color: #27ae60; font-weight: 500; }
+
+.form-nav a .nav-num {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #f0ede7;
+  font-size: 10px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #999;
+  flex-shrink: 0;
+}
+
+.form-nav a.active .nav-num { background: #0a3d1f; color: #fff; }
+
+/* ── Section cards ── */
+.form-section {
+  background: #fff;
+  border-radius: 14px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.06), 0 4px 16px rgba(0,0,0,0.04);
+  margin-bottom: 20px;
+  overflow: hidden;
+  scroll-margin-top: 20px;
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 24px;
+  border-bottom: 1px solid #f0ede7;
+  background: #faf8f3;
+}
+
+.section-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  flex-shrink: 0;
+}
+
+.section-head h5 {
+  font-size: 14px;
+  font-weight: 600;
+  color: #1a1a1a;
+  margin: 0;
+  letter-spacing: -0.2px;
+}
+
+.section-head p {
+  font-size: 11.5px;
+  color: #aaa;
+  margin: 2px 0 0;
+}
+
+.section-body { padding: 24px; }
+
+/* ── Form fields ── */
+.field-label {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #444;
+  letter-spacing: 0.3px;
+  margin-bottom: 6px;
+  display: block;
+}
+
+.field-required { color: #e74c3c; margin-left: 2px; }
+
+.field-hint {
+  font-size: 10.5px;
+  color: #bbb;
+  margin-top: 4px;
+}
+
+.form-control, .form-select {
+  border: 1.5px solid #e8e4dc;
+  border-radius: 9px;
+  padding: 10px 13px;
+  font-size: 13.5px;
+  font-family: 'DM Sans', sans-serif;
+  color: #1a1a1a;
+  background: #fff;
+  transition: border-color 0.18s, box-shadow 0.18s;
+}
+
+.form-control:focus, .form-select:focus {
+  border-color: #27ae60;
+  box-shadow: 0 0 0 3px rgba(39,174,96,0.12);
+  outline: none;
+}
+
+.form-control.is-invalid, .form-select.is-invalid {
+  border-color: #e74c3c;
+  box-shadow: 0 0 0 3px rgba(231,76,60,0.08);
+}
+
+.field-error {
+  font-size: 11px;
+  color: #e74c3c;
+  margin-top: 4px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* ── Checkbox toggle ── */
+.toggle-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: #faf8f3;
+  border: 1.5px solid #e8e4dc;
+  border-radius: 9px;
+  cursor: pointer;
+}
+
+.toggle-wrap label {
+  font-size: 13.5px;
+  color: #333;
+  cursor: pointer;
+  margin: 0;
+}
+
+/* ── Document upload zone ── */
+.doc-upload-zone {
+  border: 2px dashed #d0ccc4;
+  border-radius: 12px;
+  padding: 28px 20px;
+  text-align: center;
+  background: #faf8f3;
+  transition: border-color 0.2s, background 0.2s;
+  cursor: pointer;
+  position: relative;
+}
+
+.doc-upload-zone:hover,
+.doc-upload-zone.drag-over {
+  border-color: #27ae60;
+  background: #f0f7f3;
+}
+
+.doc-upload-zone input[type="file"] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  width: 100%;
+  height: 100%;
+}
+
+.doc-upload-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: #e8f5ee;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  color: #27ae60;
+  margin: 0 auto 12px;
+}
+
+.doc-upload-label {
+  font-size: 14px;
+  font-weight: 500;
+  color: #333;
+  margin-bottom: 4px;
+}
+
+.doc-upload-hint {
+  font-size: 12px;
+  color: #aaa;
+}
+
+.doc-file-name {
+  display: none;
+  margin-top: 10px;
+  font-size: 13px;
+  color: #27ae60;
+  font-weight: 500;
+}
+
+/* Existing documents list */
+.doc-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  background: #faf8f3;
+  border: 1px solid #e8e4dc;
+  border-radius: 10px;
+  margin-bottom: 8px;
+}
+
+.doc-item-icon {
+  width: 36px;
+  height: 36px;
+  background: #fee;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #e74c3c;
+  font-size: 15px;
+  flex-shrink: 0;
+}
+
+.doc-item-info { flex: 1; min-width: 0; }
+.doc-item-name { font-size: 13px; font-weight: 500; color: #222; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.doc-item-meta { font-size: 11px; color: #aaa; margin-top: 1px; }
+
+/* ── Submit bar ── */
+.submit-bar {
+  background: #fff;
+  border-radius: 14px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.06), 0 4px 16px rgba(0,0,0,0.04);
+  padding: 20px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.btn-save {
+  background: #0a3d1f;
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  padding: 12px 28px;
+  font-size: 14px;
+  font-weight: 500;
+  font-family: 'DM Sans', sans-serif;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-save:hover {
+  background: #1e8449;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(10,61,31,0.25);
+}
+
+.btn-cancel {
+  background: #f4f6f9;
+  color: #555;
+  border: 1.5px solid #e0ddd6;
+  border-radius: 10px;
+  padding: 11px 22px;
+  font-size: 13.5px;
+  font-weight: 500;
+  font-family: 'DM Sans', sans-serif;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background 0.15s;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-cancel:hover { background: #eee; color: #333; }
+
+/* ── History table ── */
+.history-table th {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: #aaa;
+  border: none;
+  padding: 10px 16px;
+  background: #faf8f3;
+}
+
+.history-table td {
+  font-size: 13px;
+  padding: 10px 16px;
+  border-color: #f0ede7;
+  color: #444;
+  vertical-align: middle;
+}
+
+/* Badge overrides */
+.badge-create { background: #d4edda; color: #155724; font-size: 11px; padding: 3px 8px; border-radius: 20px; }
+.badge-update { background: #d1ecf1; color: #0c5460; font-size: 11px; padding: 3px 8px; border-radius: 20px; }
+.badge-delete { background: #f8d7da; color: #721c24; font-size: 11px; padding: 3px 8px; border-radius: 20px; }
+</style>
+{% endblock %}
+
 {% block content %}
-<div class="card">
-    <div class="card-header">
-        <h4 class="mb-0">
-            <i class="fas fa-{% if plot %}edit{% else %}plus-circle{% endif %} me-2"></i>
-            {{ title }}
-        </h4>
-    </div>
-    <div class="card-body">
-        <form method="post" novalidate>
-            {% csrf_token %}
-            
-            <!-- Display non-field errors -->
-            {% if form.non_field_errors %}
-                <div class="alert alert-danger">
-                    {% for error in form.non_field_errors %}
-                        {{ error }}
-                    {% endfor %}
-                </div>
-            {% endif %}
-            
-            <!-- Basic Information Section -->
-            <div class="row mb-4">
-                <div class="col-12">
-                    <h5 class="border-bottom pb-2">
-                        <i class="fas fa-info-circle me-2 text-primary"></i>Basic Information
-                    </h5>
-                </div>
-                <div class="col-md-4 mb-3">
-                    <label for="{{ form.plot_no.id_for_label }}" class="form-label">
-                        {{ form.plot_no.label }} <span class="text-danger">*</span>
-                    </label>
-                    {{ form.plot_no }}
-                    {% if form.plot_no.errors %}
-                        <div class="text-danger small">{{ form.plot_no.errors.0 }}</div>
-                    {% endif %}
-                </div>
-                <div class="col-md-4 mb-3">
-                    <label for="{{ form.project_name.id_for_label }}" class="form-label">
-                        {{ form.project_name.label }} <span class="text-danger">*</span>
-                    </label>
-                    {{ form.project_name }}
-                    {% if form.project_name.errors %}
-                        <div class="text-danger small">{{ form.project_name.errors.0 }}</div>
-                    {% endif %}
-                </div>
-                <div class="col-md-4 mb-3">
-                    <label for="{{ form.plot_category.id_for_label }}" class="form-label">
-                        {{ form.plot_category.label }}
-                    </label>
-                    {{ form.plot_category }}
-                </div>
-            </div>
-            
-            <!-- Area Details Section -->
-            <div class="row mb-4">
-                <div class="col-12">
-                    <h5 class="border-bottom pb-2">
-                        <i class="fas fa-ruler-combined me-2 text-success"></i>Area Details
-                    </h5>
-                </div>
-                <div class="col-md-3 mb-3">
-                    <label for="{{ form.total_area.id_for_label }}" class="form-label">
-                        {{ form.total_area.label }} <span class="text-danger">*</span>
-                    </label>
-                    {{ form.total_area }}
-                    {% if form.total_area.errors %}
-                        <div class="text-danger small">{{ form.total_area.errors.0 }}</div>
-                    {% endif %}
-                </div>
-                <div class="col-md-3 mb-3">
-                    <label for="{{ form.excess_area.id_for_label }}" class="form-label">
-                        {{ form.excess_area.label }}
-                    </label>
-                    {{ form.excess_area }}
-                </div>
-                <div class="col-md-3 mb-3">
-                    <label for="{{ form.less_area.id_for_label }}" class="form-label">
-                        {{ form.less_area.label }}
-                    </label>
-                    {{ form.less_area }}
-                </div>
-                <div class="col-md-3 mb-3">
-                    <label for="{{ form.area_remarks.id_for_label }}" class="form-label">
-                        {{ form.area_remarks.label }}
-                    </label>
-                    {{ form.area_remarks }}
-                </div>
-            </div>
-            
-            <!-- Possession Status Section -->
-            <div class="row mb-4">
-                <div class="col-12">
-                    <h5 class="border-bottom pb-2">
-                        <i class="fas fa-key me-2 text-warning"></i>Possession Details
-                    </h5>
-                </div>
-                <div class="col-md-4 mb-3">
-                    <label for="{{ form.possession_status.id_for_label }}" class="form-label">
-                        {{ form.possession_status.label }}
-                    </label>
-                    {{ form.possession_status }}
-                </div>
-                <div class="col-md-4 mb-3">
-                    <label for="{{ form.possession_letter_no.id_for_label }}" class="form-label">
-                        {{ form.possession_letter_no.label }}
-                    </label>
-                    {{ form.possession_letter_no }}
-                </div>
-                <div class="col-md-4 mb-3">
-                    <label for="{{ form.possession_date.id_for_label }}" class="form-label">
-                        {{ form.possession_date.label }}
-                    </label>
-                    {{ form.possession_date }}
-                </div>
-            </div>
-            
-            <!-- Building Plan Section -->
-            <div class="row mb-4">
-                <div class="col-12">
-                    <h5 class="border-bottom pb-2">
-                        <i class="fas fa-building me-2 text-info"></i>Building Plan & Construction
-                    </h5>
-                </div>
-                <div class="col-md-4 mb-3">
-                    <label for="{{ form.building_plan_status.id_for_label }}" class="form-label">
-                        {{ form.building_plan_status.label }}
-                    </label>
-                    {{ form.building_plan_status }}
-                </div>
-                <div class="col-md-4 mb-3">
-                    <label for="{{ form.total_covered_area.id_for_label }}" class="form-label">
-                        {{ form.total_covered_area.label }}
-                    </label>
-                    {{ form.total_covered_area }}
-                </div>
-                <div class="col-md-4 mb-3">
-                    <label for="{{ form.total_open_space.id_for_label }}" class="form-label">
-                        {{ form.total_open_space.label }}
-                    </label>
-                    {{ form.total_open_space }}
-                </div>
-                <div class="col-md-3 mb-3">
-                    <div class="form-check mt-4">
-                        {{ form.revised_building_plan }}
-                        <label class="form-check-label" for="{{ form.revised_building_plan.id_for_label }}">
-                            {{ form.revised_building_plan.label }}
-                        </label>
-                    </div>
-                </div>
-                <div class="col-md-3 mb-3">
-                    <label for="{{ form.revised_plan_date.id_for_label }}" class="form-label">
-                        {{ form.revised_plan_date.label }}
-                    </label>
-                    {{ form.revised_plan_date }}
-                </div>
-                <div class="col-md-6 mb-3">
-                    <label for="{{ form.revised_plan_details.id_for_label }}" class="form-label">
-                        {{ form.revised_plan_details.label }}
-                    </label>
-                    {{ form.revised_plan_details }}
-                </div>
-                <div class="col-md-4 mb-3">
-                    <label for="{{ form.construction_status.id_for_label }}" class="form-label">
-                        {{ form.construction_status.label }}
-                    </label>
-                    {{ form.construction_status }}
-                </div>
-                <div class="col-md-4 mb-3">
-                    <label for="{{ form.construction_start_date.id_for_label }}" class="form-label">
-                        {{ form.construction_start_date.label }}
-                    </label>
-                    {{ form.construction_start_date }}
-                </div>
-                <div class="col-md-4 mb-3">
-                    <label for="{{ form.expected_completion_date.id_for_label }}" class="form-label">
-                        {{ form.expected_completion_date.label }}
-                    </label>
-                    {{ form.expected_completion_date }}
-                </div>
-                <div class="col-md-4 mb-3">
-                    <label for="{{ form.actual_completion_date.id_for_label }}" class="form-label">
-                        {{ form.actual_completion_date.label }}
-                    </label>
-                    {{ form.actual_completion_date }}
-                </div>
-            </div>
-            
-            <!-- Violation Section -->
-            <div class="row mb-4">
-                <div class="col-12">
-                    <h5 class="border-bottom pb-2">
-                        <i class="fas fa-exclamation-triangle me-2 text-danger"></i>Violation Details
-                    </h5>
-                </div>
-                <div class="col-md-3 mb-3">
-                    <label for="{{ form.violation_status.id_for_label }}" class="form-label">
-                        {{ form.violation_status.label }}
-                    </label>
-                    {{ form.violation_status }}
-                </div>
-                <div class="col-md-3 mb-3">
-                    <label for="{{ form.violation_date.id_for_label }}" class="form-label">
-                        {{ form.violation_date.label }}
-                    </label>
-                    {{ form.violation_date }}
-                </div>
-                <div class="col-md-6 mb-3">
-                    <label for="{{ form.violation_details.id_for_label }}" class="form-label">
-                        {{ form.violation_details.label }}
-                    </label>
-                    {{ form.violation_details }}
-                </div>
-                <div class="col-md-3 mb-3">
-                    <div class="form-check mt-4">
-                        {{ form.violation_resolved }}
-                        <label class="form-check-label" for="{{ form.violation_resolved.id_for_label }}">
-                            {{ form.violation_resolved.label }}
-                        </label>
-                    </div>
-                </div>
-            </div>
-            
-            <!-- Production & Status Section -->
-            <div class="row mb-4">
-                <div class="col-12">
-                    <h5 class="border-bottom pb-2">
-                        <i class="fas fa-industry me-2 text-secondary"></i>Production & Status
-                    </h5>
-                </div>
-                <div class="col-md-6 mb-3">
-                    <label for="{{ form.line_of_production.id_for_label }}" class="form-label">
-                        {{ form.line_of_production.label }}
-                    </label>
-                    {{ form.line_of_production }}
-                </div>
-                <div class="col-md-6 mb-3">
-                    <label for="{{ form.on_ground_status.id_for_label }}" class="form-label">
-                        {{ form.on_ground_status.label }}
-                    </label>
-                    {{ form.on_ground_status }}
-                </div>
-            </div>
-            
-            <!-- Ownership Section -->
-            <div class="row mb-4">
-                <div class="col-12">
-                    <h5 class="border-bottom pb-2">
-                        <i class="fas fa-user me-2 text-primary"></i>Ownership Information
-                    </h5>
-                </div>
-                <div class="col-md-4 mb-3">
-                    <label for="{{ form.owner_name.id_for_label }}" class="form-label">
-                        {{ form.owner_name.label }} <span class="text-danger">*</span>
-                    </label>
-                    {{ form.owner_name }}
-                    {% if form.owner_name.errors %}
-                        <div class="text-danger small">{{ form.owner_name.errors.0 }}</div>
-                    {% endif %}
-                </div>
-                <div class="col-md-4 mb-3">
-                    <label for="{{ form.owning_type.id_for_label }}" class="form-label">
-                        {{ form.owning_type.label }}
-                    </label>
-                    {{ form.owning_type }}
-                </div>
-                <div class="col-md-4 mb-3">
-                    <label for="{{ form.owner_address.id_for_label }}" class="form-label">
-                        {{ form.owner_address.label }}
-                    </label>
-                    {{ form.owner_address }}
-                </div>
-                <div class="col-md-4 mb-3">
-                    <label for="{{ form.owner_contact.id_for_label }}" class="form-label">
-                        {{ form.owner_contact.label }}
-                    </label>
-                    {{ form.owner_contact }}
-                </div>
-                <div class="col-md-4 mb-3">
-                    <label for="{{ form.owner_email.id_for_label }}" class="form-label">
-                        {{ form.owner_email.label }}
-                    </label>
-                    {{ form.owner_email }}
-                </div>
-                <div class="col-md-4 mb-3">
-                    <label for="{{ form.owner_phone.id_for_label }}" class="form-label">
-                        {{ form.owner_phone.label }}
-                    </label>
-                    {{ form.owner_phone }}
-                </div>
-                <div class="col-md-4 mb-3">
-                    <label for="{{ form.contact_person_name.id_for_label }}" class="form-label">
-                        {{ form.contact_person_name.label }}
-                    </label>
-                    {{ form.contact_person_name }}
-                </div>
-                <div class="col-md-4 mb-3">
-                    <label for="{{ form.contact_person_phone.id_for_label }}" class="form-label">
-                        {{ form.contact_person_phone.label }}
-                    </label>
-                    {{ form.contact_person_phone }}
-                </div>
-                <div class="col-md-4 mb-3">
-                    <label for="{{ form.contact_person_email.id_for_label }}" class="form-label">
-                        {{ form.contact_person_email.label }}
-                    </label>
-                    {{ form.contact_person_email }}
-                </div>
-            </div>
-            
-            <!-- Legal Section -->
-            <div class="row mb-4">
-                <div class="col-12">
-                    <h5 class="border-bottom pb-2">
-                        <i class="fas fa-gavel me-2 text-danger"></i>Legal Information
-                    </h5>
-                </div>
-                <div class="col-md-12 mb-3">
-                    <label for="{{ form.legal_history.id_for_label }}" class="form-label">
-                        {{ form.legal_history.label }}
-                    </label>
-                    {{ form.legal_history }}
-                </div>
-                <div class="col-md-4 mb-3">
-                    <label for="{{ form.legal_status.id_for_label }}" class="form-label">
-                        {{ form.legal_status.label }}
-                    </label>
-                    {{ form.legal_status }}
-                </div>
-                <div class="col-md-4 mb-3">
-                    <label for="{{ form.court_case_no.id_for_label }}" class="form-label">
-                        {{ form.court_case_no.label }}
-                    </label>
-                    {{ form.court_case_no }}
-                </div>
-                <div class="col-md-4 mb-3">
-                    <label for="{{ form.legal_remarks.id_for_label }}" class="form-label">
-                        {{ form.legal_remarks.label }}
-                    </label>
-                    {{ form.legal_remarks }}
-                </div>
-            </div>
-            
-            <!-- Form Actions -->
-            <div class="row mt-4">
-                <div class="col-12">
-                    <button type="submit" class="btn btn-primary">
-                        <i class="fas fa-save me-2"></i>{{ button_text }}
-                    </button>
-                    <a href="{% url 'plot_list' %}" class="btn btn-secondary">
-                        <i class="fas fa-times me-2"></i>Cancel
-                    </a>
-                </div>
-            </div>
-        </form>
-    </div>
-</div>
+<div class="form-page">
 
-{% if plot %}
-<!-- History Section -->
-<div class="card mt-4">
-    <div class="card-header">
-        <h5 class="mb-0">
-            <i class="fas fa-history me-2"></i>Recent Changes
-        </h5>
+  <!-- Page header -->
+  <div class="d-flex align-items-center justify-content-between mb-4">
+    <div>
+      <h2 style="font-size:22px;font-weight:700;color:#1a1a1a;margin:0">{{ title }}</h2>
+      <p style="font-size:13px;color:#aaa;margin:4px 0 0">
+        {% if plot %}Editing record · Plot {{ plot.plot_no }}{% else %}Fill in the details below to register a new plot{% endif %}
+      </p>
     </div>
-    <div class="card-body">
-        <div class="table-responsive">
-            <table class="table table-sm">
-                <thead>
-                    <tr>
-                        <th>Date</th>
-                        <th>Changed By</th>
-                        <th>Change Type</th>
-                        <th>Fields Changed</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for history in plot.history.all|slice:":5" %}
-                    <tr>
-                        <td>{{ history.changed_at|date:"Y-m-d H:i" }}</td>
-                        <td>{{ history.changed_by|default:"System" }}</td>
-                        <td>
-                            <span class="badge bg-{% if history.change_type == 'CREATE' %}success{% elif history.change_type == 'UPDATE' %}info{% else %}danger{% endif %}">
-                                {{ history.get_change_type_display }}
-                            </span>
-                        </td>
-                        <td>{{ history.changed_fields|join:", " }}</td>
-                    </tr>
-                    {% empty %}
-                    <tr>
-                        <td colspan="4" class="text-center">No history available</td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+    <a href="{% url 'plot_list' %}" class="btn-cancel">
+      <i class="fas fa-arrow-left"></i> Back to List
+    </a>
+  </div>
+
+  <form method="post" enctype="multipart/form-data" novalidate>
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+    <div class="alert alert-danger mb-4" style="border-radius:10px">
+      <i class="fas fa-exclamation-circle me-2"></i>
+      {% for e in form.non_field_errors %}{{ e }}{% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="row g-4">
+
+      <!-- Left: nav -->
+      <div class="col-lg-2 d-none d-lg-block">
+        <nav class="form-nav">
+          <div class="form-nav-title">Sections</div>
+          <a href="#sec-basic"      class="active"><span class="nav-num">1</span> Plot Info</a>
+          <a href="#sec-owner">     <span class="nav-num">2</span> Owner</a>
+          <a href="#sec-area">      <span class="nav-num">3</span> Area</a>
+          <a href="#sec-possession"><span class="nav-num">4</span> Possession</a>
+          <a href="#sec-building">  <span class="nav-num">5</span> Building</a>
+          <a href="#sec-violation"> <span class="nav-num">6</span> Violation</a>
+          <a href="#sec-legal">     <span class="nav-num">7</span> Legal</a>
+          <a href="#sec-docs">      <span class="nav-num">8</span> Documents</a>
+        </nav>
+      </div>
+
+      <!-- Right: form sections -->
+      <div class="col-lg-10">
+
+        <!-- ── 1. Basic Plot Information ── -->
+        <div class="form-section" id="sec-basic">
+          <div class="section-head">
+            <div class="section-icon" style="background:#e8f5ee;color:#27ae60"><i class="fas fa-th-large"></i></div>
+            <div>
+              <h5>Basic Plot Information</h5>
+              <p>Plot number, estate, category and nature of use</p>
+            </div>
+          </div>
+          <div class="section-body">
+            <div class="row g-3">
+
+              <div class="col-md-4">
+                <label class="field-label">Plot No <span class="field-required">*</span></label>
+                {{ form.plot_no }}
+                {% if form.plot_no.errors %}<div class="field-error"><i class="fas fa-circle-exclamation"></i>{{ form.plot_no.errors.0 }}</div>{% endif %}
+                <div class="field-hint">e.g., PSIC-JHL-001</div>
+              </div>
+
+              <div class="col-md-4">
+                <label class="field-label">Estate Name <span class="field-required">*</span></label>
+                {{ form.estate_name }}
+                {% if form.estate_name.errors %}<div class="field-error">{{ form.estate_name.errors.0 }}</div>{% endif %}
+              </div>
+
+              <div class="col-md-4">
+                <label class="field-label">Nature <span class="field-required">*</span></label>
+                {{ form.nature }}
+                {% if form.nature.errors %}<div class="field-error">{{ form.nature.errors.0 }}</div>{% endif %}
+              </div>
+
+              <div class="col-md-6">
+                <label class="field-label">Project / Scheme Name <span class="field-required">*</span></label>
+                {{ form.project_name }}
+                {% if form.project_name.errors %}<div class="field-error">{{ form.project_name.errors.0 }}</div>{% endif %}
+              </div>
+
+              <div class="col-md-3">
+                <label class="field-label">Plot Category</label>
+                {{ form.plot_category }}
+              </div>
+
+              <div class="col-md-3">
+                <label class="field-label">On Ground Status</label>
+                {{ form.on_ground_status }}
+              </div>
+
+              <div class="col-md-6">
+                <label class="field-label">Line of Production</label>
+                {{ form.line_of_production }}
+                <div class="field-hint">Type of industry / product manufactured</div>
+              </div>
+
+            </div>
+          </div>
         </div>
-    </div>
-</div>
-{% endif %}
 
+        <!-- ── 2. Owner Details ── -->
+        <div class="form-section" id="sec-owner">
+          <div class="section-head">
+            <div class="section-icon" style="background:#e8f0fe;color:#3d5afe"><i class="fas fa-user-tie"></i></div>
+            <div>
+              <h5>Owner Details</h5>
+              <p>Ownership record, CNIC, contact information</p>
+            </div>
+          </div>
+          <div class="section-body">
+            <div class="row g-3">
+
+              <div class="col-md-5">
+                <label class="field-label">Owner Name <span class="field-required">*</span></label>
+                {{ form.owner_name }}
+                {% if form.owner_name.errors %}<div class="field-error">{{ form.owner_name.errors.0 }}</div>{% endif %}
+              </div>
+
+              <div class="col-md-4">
+                <label class="field-label">Owner CNIC</label>
+                {{ form.owner_cnic }}
+                {% if form.owner_cnic.errors %}<div class="field-error"><i class="fas fa-circle-exclamation"></i>{{ form.owner_cnic.errors.0 }}</div>{% endif %}
+                <div class="field-hint">Format: 35201-1234567-1</div>
+              </div>
+
+              <div class="col-md-3">
+                <label class="field-label">Owning Type</label>
+                {{ form.owning_type }}
+              </div>
+
+              <div class="col-md-4">
+                <label class="field-label">Phone</label>
+                {{ form.owner_phone }}
+              </div>
+
+              <div class="col-md-4">
+                <label class="field-label">Email</label>
+                {{ form.owner_email }}
+              </div>
+
+              <div class="col-md-4">
+                <label class="field-label">Other Contact</label>
+                {{ form.owner_contact }}
+              </div>
+
+              <div class="col-md-12">
+                <label class="field-label">Owner Address</label>
+                {{ form.owner_address }}
+              </div>
+
+              <div class="col-12">
+                <div style="background:#f4f6f9;border-radius:10px;padding:16px 20px;margin-top:4px">
+                  <div style="font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#aaa;margin-bottom:12px">Contact Person</div>
+                  <div class="row g-3">
+                    <div class="col-md-4">
+                      <label class="field-label">Name</label>
+                      {{ form.contact_person_name }}
+                    </div>
+                    <div class="col-md-4">
+                      <label class="field-label">Phone</label>
+                      {{ form.contact_person_phone }}
+                    </div>
+                    <div class="col-md-4">
+                      <label class="field-label">Email</label>
+                      {{ form.contact_person_email }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+        <!-- ── 3. Area Details ── -->
+        <div class="form-section" id="sec-area">
+          <div class="section-head">
+            <div class="section-icon" style="background:#fff3e0;color:#f57c00"><i class="fas fa-ruler-combined"></i></div>
+            <div>
+              <h5>Area Details</h5>
+              <p>Total, excess, and less area measurements</p>
+            </div>
+          </div>
+          <div class="section-body">
+            <div class="row g-3">
+              <div class="col-md-3">
+                <label class="field-label">Total Area (sq.m) <span class="field-required">*</span></label>
+                {{ form.total_area }}
+                {% if form.total_area.errors %}<div class="field-error">{{ form.total_area.errors.0 }}</div>{% endif %}
+              </div>
+              <div class="col-md-3">
+                <label class="field-label">Excess Area (sq.m)</label>
+                {{ form.excess_area }}
+              </div>
+              <div class="col-md-3">
+                <label class="field-label">Less Area (sq.m)</label>
+                {{ form.less_area }}
+              </div>
+              <div class="col-md-3">
+                <label class="field-label">Area Remarks</label>
+                {{ form.area_remarks }}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── 4. Possession Details ── -->
+        <div class="form-section" id="sec-possession">
+          <div class="section-head">
+            <div class="section-icon" style="background:#fce4ec;color:#c2185b"><i class="fas fa-key"></i></div>
+            <div>
+              <h5>Possession Details</h5>
+              <p>Possession status and letter reference</p>
+            </div>
+          </div>
+          <div class="section-body">
+            <div class="row g-3">
+              <div class="col-md-4">
+                <label class="field-label">Possession Status</label>
+                {{ form.possession_status }}
+              </div>
+              <div class="col-md-4" id="possession-letter-wrap">
+                <label class="field-label">Letter No</label>
+                {{ form.possession_letter_no }}
+                {% if form.possession_letter_no.errors %}<div class="field-error">{{ form.possession_letter_no.errors.0 }}</div>{% endif %}
+              </div>
+              <div class="col-md-4" id="possession-date-wrap">
+                <label class="field-label">Possession Date</label>
+                {{ form.possession_date }}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── 5. Building Plan & Construction ── -->
+        <div class="form-section" id="sec-building">
+          <div class="section-head">
+            <div class="section-icon" style="background:#e3f2fd;color:#1565c0"><i class="fas fa-building"></i></div>
+            <div>
+              <h5>Building Plan & Construction</h5>
+              <p>Plan approval, covered area, construction progress</p>
+            </div>
+          </div>
+          <div class="section-body">
+            <div class="row g-3">
+              <div class="col-md-4">
+                <label class="field-label">Building Plan Status</label>
+                {{ form.building_plan_status }}
+              </div>
+              <div class="col-md-4">
+                <label class="field-label">Total Covered Area (sq.m)</label>
+                {{ form.total_covered_area }}
+              </div>
+              <div class="col-md-4">
+                <label class="field-label">Total Open Space (sq.m)</label>
+                {{ form.total_open_space }}
+              </div>
+
+              <div class="col-md-12">
+                <div class="toggle-wrap">
+                  {{ form.revised_building_plan }}
+                  <label for="{{ form.revised_building_plan.id_for_label }}">Revised Building Plan exists</label>
+                </div>
+              </div>
+
+              <div class="col-md-4" id="revised-date-wrap">
+                <label class="field-label">Revised Plan Date</label>
+                {{ form.revised_plan_date }}
+              </div>
+              <div class="col-md-8" id="revised-details-wrap">
+                <label class="field-label">Revised Plan Details</label>
+                {{ form.revised_plan_details }}
+              </div>
+
+              <div class="col-md-4">
+                <label class="field-label">Construction Status</label>
+                {{ form.construction_status }}
+              </div>
+              <div class="col-md-4">
+                <label class="field-label">Construction Start Date</label>
+                {{ form.construction_start_date }}
+              </div>
+              <div class="col-md-4">
+                <label class="field-label">Expected Completion</label>
+                {{ form.expected_completion_date }}
+              </div>
+              <div class="col-md-4">
+                <label class="field-label">Actual Completion</label>
+                {{ form.actual_completion_date }}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── 6. Violation ── -->
+        <div class="form-section" id="sec-violation">
+          <div class="section-head">
+            <div class="section-icon" style="background:#ffeaed;color:#c62828"><i class="fas fa-triangle-exclamation"></i></div>
+            <div>
+              <h5>Violation Status</h5>
+              <p>Any building or usage violations on this plot</p>
+            </div>
+          </div>
+          <div class="section-body">
+            <div class="row g-3">
+              <div class="col-md-4">
+                <label class="field-label">Violation Status</label>
+                {{ form.violation_status }}
+              </div>
+              <div class="col-md-4">
+                <label class="field-label">Violation Date</label>
+                {{ form.violation_date }}
+              </div>
+              <div class="col-md-4 d-flex align-items-end">
+                <div class="toggle-wrap w-100">
+                  {{ form.violation_resolved }}
+                  <label for="{{ form.violation_resolved.id_for_label }}">Violation Resolved</label>
+                </div>
+              </div>
+              <div class="col-md-12">
+                <label class="field-label">Violation Details</label>
+                {{ form.violation_details }}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── 7. Legal Information ── -->
+        <div class="form-section" id="sec-legal">
+          <div class="section-head">
+            <div class="section-icon" style="background:#f3e5f5;color:#7b1fa2"><i class="fas fa-gavel"></i></div>
+            <div>
+              <h5>Legal Information</h5>
+              <p>Court cases, legal status and history</p>
+            </div>
+          </div>
+          <div class="section-body">
+            <div class="row g-3">
+              <div class="col-md-4">
+                <label class="field-label">Legal Status</label>
+                {{ form.legal_status }}
+              </div>
+              <div class="col-md-4">
+                <label class="field-label">Court Case No</label>
+                {{ form.court_case_no }}
+              </div>
+              <div class="col-md-4">
+                <label class="field-label">Legal Remarks</label>
+                {{ form.legal_remarks }}
+              </div>
+              <div class="col-md-12">
+                <label class="field-label">Legal History (Summary)</label>
+                {{ form.legal_history }}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── 8. Documents ── -->
+        <div class="form-section" id="sec-docs">
+          <div class="section-head">
+            <div class="section-icon" style="background:#fff8e1;color:#f9a825"><i class="fas fa-paperclip"></i></div>
+            <div>
+              <h5>Documents</h5>
+              <p>Attach PDF documents — possession letters, building plans, legal docs</p>
+            </div>
+          </div>
+          <div class="section-body">
+
+            {% if existing_docs %}
+            <div class="mb-4">
+              <div style="font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#aaa;margin-bottom:10px">Attached Documents</div>
+              {% for doc in existing_docs %}
+              <div class="doc-item">
+                <div class="doc-item-icon"><i class="fas fa-file-pdf"></i></div>
+                <div class="doc-item-info">
+                  <div class="doc-item-name">{{ doc.title }}</div>
+                  <div class="doc-item-meta">{{ doc.get_doc_type_display }} · {{ doc.uploaded_at|date:"d M Y" }} · {{ doc.filename }}</div>
+                </div>
+                <a href="{{ doc.file.url }}" target="_blank" class="btn btn-sm btn-outline-secondary me-1">
+                  <i class="fas fa-eye"></i>
+                </a>
+                <form method="post" action="{% url 'document_delete' doc.pk %}" class="d-inline"
+                      onsubmit="return confirm('Delete this document?')">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-sm btn-outline-danger">
+                    <i class="fas fa-trash"></i>
+                  </button>
+                </form>
+              </div>
+              {% endfor %}
+            </div>
+            {% endif %}
+
+            <div style="font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#aaa;margin-bottom:12px">
+              Upload New Document
+            </div>
+
+            <div class="row g-3">
+              <div class="col-md-4">
+                <label class="field-label">Document Type</label>
+                {{ doc_form.doc_type }}
+              </div>
+              <div class="col-md-8">
+                <label class="field-label">Document Title</label>
+                {{ doc_form.title }}
+              </div>
+              <div class="col-md-12">
+                <label class="field-label">PDF File</label>
+                <div class="doc-upload-zone" id="upload-zone">
+                  {{ doc_form.file }}
+                  <div class="doc-upload-icon"><i class="fas fa-cloud-arrow-up"></i></div>
+                  <div class="doc-upload-label">Drop PDF here or click to browse</div>
+                  <div class="doc-upload-hint">PDF only · Max 10MB</div>
+                  <div class="doc-file-name" id="file-name-display">
+                    <i class="fas fa-file-pdf me-1"></i><span id="file-name-text"></span>
+                  </div>
+                </div>
+                {% if doc_form.file.errors %}<div class="field-error mt-2">{{ doc_form.file.errors.0 }}</div>{% endif %}
+              </div>
+              <div class="col-md-12">
+                <label class="field-label">Notes (optional)</label>
+                {{ doc_form.notes }}
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- ── Submit Bar ── -->
+        <div class="submit-bar">
+          <div style="font-size:12px;color:#aaa">
+            <i class="fas fa-info-circle me-1"></i>
+            Fields marked <span style="color:#e74c3c">*</span> are required
+          </div>
+          <div class="d-flex gap-2">
+            <a href="{% url 'plot_list' %}" class="btn-cancel">
+              <i class="fas fa-times"></i> Cancel
+            </a>
+            <button type="submit" class="btn-save">
+              <i class="fas fa-save"></i> {{ button_text }}
+            </button>
+          </div>
+        </div>
+
+      </div><!-- /col -->
+    </div><!-- /row -->
+  </form>
+
+  <!-- ── History (edit mode only) ── -->
+  {% if plot %}
+  <div class="form-section mt-4">
+    <div class="section-head">
+      <div class="section-icon" style="background:#e8f5ee;color:#27ae60"><i class="fas fa-clock-rotate-left"></i></div>
+      <div>
+        <h5>Change History</h5>
+        <p>Last 5 recorded changes for this plot</p>
+      </div>
+    </div>
+    <div style="overflow-x:auto">
+      <table class="table history-table mb-0">
+        <thead>
+          <tr>
+            <th>Date & Time</th>
+            <th>Changed By</th>
+            <th>Type</th>
+            <th>Fields Changed</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for h in plot.history.all|slice:":5" %}
+          <tr>
+            <td>{{ h.changed_at|date:"d M Y  H:i" }}</td>
+            <td>{{ h.changed_by|default:"System" }}</td>
+            <td>
+              <span class="badge-{{ h.change_type|lower }}">{{ h.get_change_type_display }}</span>
+            </td>
+            <td style="font-size:12px;color:#888">{{ h.changed_fields|join:", "|default:"—" }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="4" class="text-center text-muted py-3">No history recorded yet</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
 <script>
-    // Dynamic field dependencies
-    $(document).ready(function() {
-        // Show/hide possession letter based on possession status
-        function togglePossessionLetter() {
-            if ($('#{{ form.possession_status.id_for_label }}').val() === 'YES') {
-                $('#{{ form.possession_letter_no.id_for_label }}').closest('.mb-3').show();
-                $('#{{ form.possession_date.id_for_label }}').closest('.mb-3').show();
-            } else {
-                $('#{{ form.possession_letter_no.id_for_label }}').closest('.mb-3').hide();
-                $('#{{ form.possession_date.id_for_label }}').closest('.mb-3').hide();
-            }
-        }
-        
-        // Show/hide revised plan details
-        function toggleRevisedPlan() {
-            if ($('#{{ form.revised_building_plan.id_for_label }}').is(':checked')) {
-                $('#{{ form.revised_plan_date.id_for_label }}').closest('.mb-3').show();
-                $('#{{ form.revised_plan_details.id_for_label }}').closest('.mb-3').show();
-            } else {
-                $('#{{ form.revised_plan_date.id_for_label }}').closest('.mb-3').hide();
-                $('#{{ form.revised_plan_details.id_for_label }}').closest('.mb-3').hide();
-            }
-        }
-        
-        // Initial state
-        togglePossessionLetter();
-        toggleRevisedPlan();
-        
-        // On change events
-        $('#{{ form.possession_status.id_for_label }}').change(togglePossessionLetter);
-        $('#{{ form.revised_building_plan.id_for_label }}').change(toggleRevisedPlan);
+$(document).ready(function () {
+
+  // ── Possession toggle ──
+  function togglePossession() {
+    var yes = $('#{{ form.possession_status.id_for_label }}').val() === 'YES';
+    $('#possession-letter-wrap, #possession-date-wrap').toggle(yes);
+  }
+  togglePossession();
+  $('#{{ form.possession_status.id_for_label }}').on('change', togglePossession);
+
+  // ── Revised plan toggle ──
+  function toggleRevised() {
+    var checked = $('#{{ form.revised_building_plan.id_for_label }}').is(':checked');
+    $('#revised-date-wrap, #revised-details-wrap').toggle(checked);
+  }
+  toggleRevised();
+  $('#{{ form.revised_building_plan.id_for_label }}').on('change', toggleRevised);
+
+  // ── File upload display ──
+  $('#id_file').on('change', function () {
+    var name = this.files[0] ? this.files[0].name : '';
+    if (name) {
+      $('#file-name-text').text(name);
+      $('#file-name-display').show();
+      $('.doc-upload-label').text('File selected');
+    }
+  });
+
+  // ── Drag & drop ──
+  var zone = document.getElementById('upload-zone');
+  if (zone) {
+    zone.addEventListener('dragover',  function(e){ e.preventDefault(); zone.classList.add('drag-over'); });
+    zone.addEventListener('dragleave', function()  { zone.classList.remove('drag-over'); });
+    zone.addEventListener('drop',      function(e){
+      e.preventDefault();
+      zone.classList.remove('drag-over');
+      var files = e.dataTransfer.files;
+      if (files.length) {
+        document.getElementById('id_file').files = files;
+        $('#file-name-text').text(files[0].name);
+        $('#file-name-display').show();
+        $('.doc-upload-label').text('File selected');
+      }
     });
+  }
+
+  // ── Sidebar active on scroll ──
+  var sections = ['sec-basic','sec-owner','sec-area','sec-possession','sec-building','sec-violation','sec-legal','sec-docs'];
+  $(window).on('scroll', function() {
+    var scrollPos = $(window).scrollTop() + 80;
+    sections.forEach(function(id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      if (el.offsetTop <= scrollPos && el.offsetTop + el.offsetHeight > scrollPos) {
+        $('.form-nav a').removeClass('active');
+        $('.form-nav a[href="#' + id + '"]').addClass('active');
+      }
+    });
+  });
+
+});
 </script>
 {% endblock %}
